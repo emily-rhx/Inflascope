@@ -10,7 +10,7 @@ export function CreatorCard({ creator, canSave = false, saved = false, returnTo 
     <article className="creator-card">
       <div className="creator-image-wrap">
         {creator.photoUrl ? (
-          <Image src={creator.photoUrl} alt={`${creator.displayName}, ${primaryNiche?.name || "creator"}`} fill sizes="(max-width: 760px) 100vw, (max-width: 1000px) 50vw, 33vw" />
+          <Image src={creator.photoUrl} alt={`${creator.displayName}, ${primaryNiche?.name || "Inflascope Insider"}`} fill sizes="(max-width: 760px) 100vw, (max-width: 1000px) 50vw, 33vw" />
         ) : <div aria-hidden="true" />}
         {creator.isExample && <span className="example-label">Fictional example</span>}
         {canSave && (
@@ -29,9 +29,9 @@ export function CreatorCard({ creator, canSave = false, saved = false, returnTo 
         <div className="location"><MapPin size={14} aria-hidden="true" />{generalLocation(creator.city, creator.region, creator.country)}</div>
         <div className="tags">
           {primaryNiche && <span className="tag">{primaryNiche.name}</span>}
-          {creator.preference?.considersGifting && <span className="tag badge-gifting">Gifting considered</span>}
-          {creator.preference?.considersPaid && <span className="tag badge-paid">Paid collaborations</span>}
-          {creator.availability && <span className="tag badge-available">Accepting collaborations</span>}
+          {creator.preference?.considersGifting && <span className="tag badge-gifting">Gifted product tests</span>}
+          {creator.preference?.formats.some((format) => /UGC/i.test(format)) && <span className="tag badge-paid">UGC available</span>}
+          {creator.availability && <span className="tag badge-available">Accepting products</span>}
         </div>
         <div className="social-counts">
           {creator.socials.map((social) => (
@@ -39,7 +39,7 @@ export function CreatorCard({ creator, canSave = false, saved = false, returnTo 
           ))}
         </div>
         <div className="card-action">
-          <Link className="text-link" href={`/creators/${creator.slug}`}>View profile <span aria-hidden="true">→</span></Link>
+          <Link className="text-link" href={`/creators/${creator.slug}`}>View Insider profile <span aria-hidden="true">→</span></Link>
         </div>
       </div>
     </article>

@@ -2,11 +2,12 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { AnalyticsConsent } from "@/components/analytics-consent";
 import "./globals.css";
+import "./brand.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
-  title: { default: "inflascope — Find creators for your small business", template: "%s | inflascope" },
-  description: "Discover emerging creators open to gifting and paid collaborations. Find your match and connect directly.",
+  title: { default: "Inflascope — Try, test, share", template: "%s | Inflascope" },
+  description: "Brands gift products to approved Inflascope Insiders for genuine testing, social sharing and honest reviews.",
   applicationName: "inflascope",
   robots: { index: true, follow: true },
   icons: { icon: "/favicon.ico" },

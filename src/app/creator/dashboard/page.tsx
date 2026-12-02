@@ -9,7 +9,7 @@ import { formatDate } from "@/lib/utils";
 import { storageMode } from "@/lib/storage";
 import { parseSectionFeedback } from "@/lib/review-feedback";
 
-export const metadata: Metadata = { title: "Creator dashboard", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Insider dashboard", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 type Props = { searchParams: Promise<{ updated?: string; upload?: string }> };
 

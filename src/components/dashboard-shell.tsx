@@ -1,22 +1,28 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { LogOut, Search } from "lucide-react";
+import { BarChart3, Eye, Images, LayoutDashboard, LogOut, Search, UserRoundPen } from "lucide-react";
 import { Logo } from "./logo";
 import type { SessionUser } from "@/lib/auth";
 
 export function DashboardShell({ user, title, children }: { user: SessionUser; title: string; children: ReactNode }) {
   const links = user.role === "creator"
-    ? [["Overview", "/creator/dashboard"], ["Edit profile", "/creator/onboarding"], ["Public preview", "/creator/dashboard?view=preview"]]
+    ? [
+        ["Overview", "/creator/dashboard", LayoutDashboard],
+        ["Edit profile", "/creator/onboarding", UserRoundPen],
+        ["Photos & content", "/creator/dashboard#portfolio", Images],
+        ["Social engagement", "/creator/dashboard#engagement", BarChart3],
+        ["Preview profile", "/creator/dashboard#profile-preview", Eye],
+      ]
     : user.role === "brand"
-      ? [["Overview", "/brand/dashboard"], ["Saved creators", "/brand/dashboard#saved"], ["Account & billing", "/brand/dashboard#billing"]]
-      : [["Overview", "/admin/dashboard"], ["Applications", "/admin/dashboard#applications"], ["Moderation log", "/admin/dashboard#log"]];
+      ? [["Overview", "/brand/dashboard", LayoutDashboard], ["Saved Insiders", "/brand/dashboard#saved", Images], ["Account & billing", "/brand/dashboard#billing", UserRoundPen]]
+      : [["Overview", "/admin/dashboard", LayoutDashboard], ["Applications", "/admin/dashboard#applications", UserRoundPen], ["Moderation log", "/admin/dashboard#log", BarChart3]];
   return (
     <div className="dashboard-layout">
       <aside className="dashboard-sidebar">
-        <Logo inverse />
+        <div className="dashboard-logo"><Logo /></div>
         <div className="account-chip"><span>{user.displayName.slice(0, 1).toUpperCase()}</span><div><strong>{user.displayName}</strong><small>{user.role}</small></div></div>
         <nav aria-label="Dashboard navigation">
-          {links.map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}
+          {links.map(([label, href, Icon]) => <Link key={href as string} href={href as string}><Icon size={17} />{label as string}</Link>)}
         </nav>
         <div className="sidebar-bottom">
           <Link href="/creators"><Search size={17} /> Browse directory</Link>
@@ -24,7 +30,7 @@ export function DashboardShell({ user, title, children }: { user: SessionUser; t
         </div>
       </aside>
       <main className="dashboard-main">
-        <header className="dashboard-top"><div><span className="eyebrow">{user.role} area</span><h1>{title}</h1></div><Link className="text-link" href="/">Back to website</Link></header>
+        <header className="dashboard-top"><div><span className="eyebrow">{user.role === "creator" ? "Insider workspace" : `${user.role} area`}</span><h1>{title}</h1></div><Link className="text-link" href="https://inflascope.co.uk/">Back to website</Link></header>
         {children}
       </main>
     </div>

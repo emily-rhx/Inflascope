@@ -1,7 +1,7 @@
 import { and, eq, gt, isNull } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { db } from "@/db";
-import { emailVerificationTokens, users } from "@/db/schema";
+import { creatorProfiles, emailVerificationTokens, users } from "@/db/schema";
 import { tokenDigest } from "@/lib/auth";
 
 export async function GET(request: Request) {
@@ -10,6 +10,7 @@ export async function GET(request: Request) {
   if (!record) return NextResponse.redirect(new URL("/verify-email?error=expired", request.url));
   await db.transaction(async (tx) => {
     await tx.update(users).set({ emailVerifiedAt: new Date(), updatedAt: new Date() }).where(eq(users.id, record.userId));
+    await tx.update(creatorProfiles).set({ status: "pending_review", submittedAt: new Date(), lastUpdatedAt: new Date() }).where(eq(creatorProfiles.userId, record.userId));
     await tx.update(emailVerificationTokens).set({ usedAt: new Date() }).where(eq(emailVerificationTokens.id, record.id));
   });
   return NextResponse.redirect(new URL("/verify-email?verified=1", request.url));

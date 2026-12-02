@@ -18,11 +18,11 @@ type PageProps = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const creator = await getPublicCreator(slug);
-  if (!creator) return { title: "Creator not found", robots: { index: false, follow: false } };
-  const niche = creator.card.niches.find((item) => item.primary)?.name || creator.card.niches[0]?.name || "creator";
+  if (!creator) return { title: "Insider not found", robots: { index: false, follow: false } };
+  const niche = creator.card.niches.find((item) => item.primary)?.name || creator.card.niches[0]?.name || "Insider";
   return {
-    title: `${creator.profile.displayName} — ${niche} creator`,
-    description: creator.profile.shortIntro || `Explore ${creator.profile.displayName}'s creator profile on inflascope.`,
+    title: `${creator.profile.displayName} — ${niche} Inflascope Insider`,
+    description: creator.profile.shortIntro || `Explore ${creator.profile.displayName}'s Inflascope Insider profile.`,
     alternates: { canonical: `/creators/${creator.profile.slug}` },
     openGraph: { title: `${creator.profile.displayName} on inflascope`, description: creator.profile.shortIntro || undefined, images: creator.profile.photoUrl ? [creator.profile.photoUrl] : [] },
   };
@@ -49,7 +49,7 @@ export default async function CreatorProfilePage({ params }: PageProps) {
       <main className="profile-page" id="profile-content">
         <div className="container">
           <header className="profile-header">
-            {data.profile.photoUrl ? <Image className="profile-photo" src={data.profile.photoUrl} alt={`${data.profile.displayName}, ${primaryNiche?.name || "creator"}`} width={420} height={420} priority /> : <div className="profile-photo" />}
+            {data.profile.photoUrl ? <Image className="profile-photo" src={data.profile.photoUrl} alt={`${data.profile.displayName}, ${primaryNiche?.name || "Inflascope Insider"}`} width={420} height={420} priority /> : <div className="profile-photo" />}
             <div>
               {data.profile.isExample && <span className="tag badge-gifting">Fictional demo profile</span>}
               <h1>{data.profile.displayName}</h1>

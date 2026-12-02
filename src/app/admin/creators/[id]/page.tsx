@@ -11,7 +11,7 @@ import { REVIEW_SECTIONS, type ReviewSectionKey } from "@/lib/review-feedback";
 import { formatDate, formatFollowers, formatMoney } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Review creator profile", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Review Insider application", robots: { index: false, follow: false } };
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string; updated?: string }> };
 type PendingPayload = {
@@ -20,6 +20,10 @@ type PendingPayload = {
   preference?: { considersGifting: boolean; considersPaid: boolean; formats: string[]; minimumStartingPrice: number | null; typicalTurnaround: string | null };
   contact?: { businessEmail: string | null; instagramUrl: string | null; tiktokUrl: string | null; websiteUrl: string | null; shareEmail: boolean; shareInstagram: boolean; shareTiktok: boolean; shareWebsite: boolean };
   nicheSlugs?: string[];
+  socialPlatforms?: string[];
+  socialHandles?: string;
+  followerProofPath?: string;
+  ugc?: boolean;
 };
 
 function ReviewNote({ section }: { section: ReviewSectionKey }) {
@@ -63,7 +67,7 @@ export default async function AdminCreatorReviewPage({ params, searchParams }: P
       <input type="hidden" name="creatorId" value={id} /><input type="hidden" name="returnTo" value={returnTo} />
       <section className="form-section"><span className="eyebrow">Public basics</span><div className="profile-header" style={{ marginTop: 16 }}>{text("photoUrl") ? <Image className="profile-photo" src={text("photoUrl")} alt="Submitted profile" width={240} height={240} /> : <div className="profile-photo" />}<div><h2>{text("displayName") || profile.displayName}</h2><p>{[text("city"), text("region"), text("country")].filter(Boolean).join(", ") || "No location supplied"}</p><p>{text("shortIntro") || "No short introduction supplied"}</p><p><strong>Availability:</strong> {displayed.availability ? "Accepting collaborations" : "Not accepting collaborations"}</p></div></div><ReviewNote section="basics" /></section>
 
-      <section className="form-section"><span className="eyebrow">Social accounts and followers</span><div className="dashboard-grid">{socials.length ? socials.map((social) => <article className="dashboard-card" key={`${social.platform}-${social.handle}`}><h3>{social.platform}</h3><p>@{social.handle}</p><strong>{formatFollowers(social.followerCount)} followers</strong></article>) : <p>No social accounts supplied.</p>}</div><ReviewNote section="socials" /></section>
+      <section className="form-section"><span className="eyebrow">Social accounts and followers</span><div className="dashboard-grid">{socials.length ? socials.map((social) => <article className="dashboard-card" key={`${social.platform}-${social.handle}`}><h3>{social.platform}</h3><p>@{social.handle}</p><strong>{formatFollowers(social.followerCount)} followers</strong></article>) : <p>No social accounts supplied.</p>}</div>{pending?.socialPlatforms?.length ? <p><strong>All selected platforms:</strong> {pending.socialPlatforms.join(", ")}</p> : null}{pending?.socialHandles ? <p style={{ whiteSpace: "pre-line" }}><strong>Submitted handles:</strong><br />{pending.socialHandles}</p> : null}{pending?.followerProofPath ? <p><Link className="button button-dark button-small" href={`/api/admin/follower-proof/${id}`} target="_blank">Open private follower proof</Link></p> : <p>No follower-proof image supplied during signup.</p>}<ReviewNote section="socials" /></section>
 
       <section className="form-section"><span className="eyebrow">Content and categories</span><h3>Biography</h3><p>{text("biography") || "Not supplied"}</p><h3>Content style and interests</h3><p>{text("contentStyle") || "Not supplied"}</p><h3>Brands they want to work with</h3><p>{text("brandInterests") || "Not supplied"}</p><h3>Excluded products or sectors</h3><p>{text("excludedSectors") || "None supplied"}</p><div className="tags">{categories.length ? categories.map((category) => <span className="tag" key={category}>{category}</span>) : <span>No categories selected</span>}</div><ReviewNote section="content" /></section>
 

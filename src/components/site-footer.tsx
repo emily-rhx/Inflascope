@@ -9,17 +9,17 @@ export async function SiteFooter() {
       <div className="footer-grid">
         <div>
           <Logo inverse />
-          <p className="footer-note">A friendly place for small businesses to discover emerging creators and connect directly.</p>
+          <p className="footer-note">A product-gifting community where approved Inflascope Insiders try, test and honestly share relevant products.</p>
         </div>
         <div>
           <h2>Explore</h2>
-          <Link href="/creators">Find creators</Link>
+          <Link href="/creators">Find Insiders</Link>
           <Link href="/how-it-works">How it works</Link>
           <Link href="/pricing">Pricing</Link>
         </div>
         <div>
           <h2>Join</h2>
-          <Link href="/signup/creator">Join as a creator</Link>
+          <Link href="/signup/creator">Apply as an Insider</Link>
           <Link href={brandsOpen ? "/signup/brand" : "https://inflascope.co.uk/#membership"}>{brandsOpen ? "Join as a brand" : "Brand waitlist"}</Link>
           <Link href="/login">Log in</Link>
         </div>
@@ -30,7 +30,7 @@ export async function SiteFooter() {
           <Link href="/terms">Terms</Link>
         </div>
       </div>
-      <div className="footer-bottom"><span>© {new Date().getFullYear()} inflascope</span><span>Creators join free. Brands connect directly.</span></div>
+      <div className="footer-bottom"><span>© {new Date().getFullYear()} Inflascope</span><span>Try. Test. Share.</span></div>
     </footer>
   );
 }

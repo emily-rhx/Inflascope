@@ -22,19 +22,14 @@ const creatorCategory = z.enum([
 export const creatorSignupDetailsSchema = z.object({
   phone: z.string().trim().min(7, "Enter a valid phone number").max(30),
   phonePrivate: z.boolean(),
-  preferredContact: z.enum(["email", "phone", "social"]),
-  socialPlatform: z.string().trim().max(40),
-  socialHandle: z.string().trim().max(80),
   location: z.string().trim().min(2, "Enter your location").max(80),
-  platform: z.enum(["Instagram", "TikTok", "YouTube", "Blog"]),
+  platform: z.enum(["Instagram", "TikTok", "YouTube", "Facebook", "Pinterest", "LinkedIn", "X", "Twitch", "Blog", "Other"]),
   followers: z.coerce.number().int().min(2_000, "You need at least 2,000 followers on one platform to join Inflascope").max(100_000_000),
-  bio: z.string().trim().min(20, "Tell brands a little more about your content").max(180),
+  socialPlatforms: z.array(z.enum(["Instagram", "TikTok", "YouTube", "Facebook", "Pinterest", "LinkedIn", "X", "Twitch", "Blog", "Other"])).min(1, "Choose at least one social platform"),
+  socialHandles: z.string().trim().min(2, "Add at least one social media handle").max(600),
   contentCategories: z.array(creatorCategory).min(1, "Choose at least one content category"),
-  collabs: z.array(z.enum(["Gifting", "Paid projects", "Organic social UGC"])).min(1, "Choose at least one collaboration preference"),
+  ugc: z.boolean(),
   marketingConsent: z.boolean(),
-}).superRefine((value, context) => {
-  if (value.preferredContact === "social" && (!value.socialPlatform || !value.socialHandle)) context.addIssue({ code: "custom", message: "Add the social platform and username brands should use" });
-  if (value.preferredContact === "phone" && value.phonePrivate) context.addIssue({ code: "custom", message: "Make your phone visible or choose email or social media contact" });
 });
 
 export const loginSchema = z.object({ email, password: z.string().min(1).max(72) });

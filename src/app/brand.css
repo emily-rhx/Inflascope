@@ -1,0 +1,101 @@
+:root {
+  --brand-green: #1f5b43;
+  --brand-green-deep: #123f31;
+  --brand-green-soft: #dce9df;
+  --brand-pink: #f17f82;
+  --brand-pink-light: #f6b7c4;
+  --brand-pink-soft: #fbe2e5;
+  --brand-cream: #f7f1e7;
+  --brand-ink: #171a18;
+  --brand-white: #fffdf8;
+  --brand-muted: #607169;
+  --brand-border: rgba(31, 91, 67, 0.2);
+  --brand-shadow: 0 18px 45px rgba(18, 63, 49, 0.11);
+  --brand-radius: 24px;
+}
+
+html {
+  background: var(--brand-cream);
+  color: var(--brand-ink);
+}
+
+body {
+  background: var(--brand-cream);
+  color: var(--brand-ink);
+  accent-color: var(--brand-pink);
+}
+
+::selection {
+  background: var(--brand-pink-light);
+  color: var(--brand-green-deep);
+}
+
+a {
+  color: var(--brand-green);
+  text-underline-offset: 0.2em;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button,
+[type="button"],
+[type="submit"] {
+  border-radius: 999px;
+}
+
+input,
+select,
+textarea {
+  border-color: var(--brand-border);
+}
+
+:focus-visible {
+  outline: 3px solid var(--brand-pink);
+  outline-offset: 3px;
+}
+
+/* Shared brand flourish: pages can opt in with data-brand-page. */
+[data-brand-page] {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+[data-brand-page]::before,
+[data-brand-page]::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: 46% 54% 60% 40% / 58% 42% 58% 42%;
+}
+
+[data-brand-page] > * {
+  position: relative;
+  z-index: 1;
+}
+
+[data-brand-page]::before {
+  width: 34rem;
+  height: 28rem;
+  top: -17rem;
+  right: -10rem;
+  background: var(--brand-pink-light);
+  box-shadow: 0 0 0 28px var(--brand-pink-soft);
+  transform: rotate(18deg);
+}
+
+[data-brand-page]::after {
+  width: 28rem;
+  height: 23rem;
+  bottom: -18rem;
+  left: -10rem;
+  background: var(--brand-green);
+  box-shadow: 0 0 0 24px var(--brand-pink);
+  transform: rotate(-16deg);
+}
