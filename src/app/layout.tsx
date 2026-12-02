@@ -6,7 +6,7 @@ import "./brand.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
-  title: { default: "Inflascope — Try, test, share", template: "%s | Inflascope" },
+  title: { default: "Inflascope — Try. Review. Share.", template: "%s | Inflascope" },
   description: "Brands gift products to approved Inflascope Insiders for genuine testing, social sharing and honest reviews.",
   applicationName: "inflascope",
   robots: { index: true, follow: true },

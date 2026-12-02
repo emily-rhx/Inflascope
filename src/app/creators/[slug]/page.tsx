@@ -9,7 +9,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { getBrandMembership } from "@/lib/access";
 import { getMemberCreatorDetails, getPublicCreator, getSavedCreatorIds } from "@/lib/creators";
 import { brandAccountsOpen } from "@/lib/launch";
-import { formatDate, formatFollowers, formatMoney, generalLocation } from "@/lib/utils";
+import { formatDate, formatFollowers, generalLocation } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -53,10 +53,11 @@ export default async function CreatorProfilePage({ params }: PageProps) {
             <div>
               {data.profile.isExample && <span className="tag badge-gifting">Fictional demo profile</span>}
               <h1>{data.profile.displayName}</h1>
-              <div className="profile-meta"><span><MapPin size={14} style={{ display: "inline", verticalAlign: "middle" }} /> {generalLocation(data.profile.city, data.profile.region, data.profile.country)}</span><span>{data.profile.availability ? "Accepting collaborations" : "Not currently accepting"}</span><span>Updated {formatDate(data.profile.lastUpdatedAt)}</span></div>
+              <div className="profile-meta"><span><MapPin size={14} style={{ display: "inline", verticalAlign: "middle" }} /> {generalLocation(data.profile.city, data.profile.region, data.profile.country)}</span><span>{data.profile.availability ? "Accepting product tests" : "Not currently accepting"}</span><span>Updated {formatDate(data.profile.lastUpdatedAt)}</span></div>
               <p className="profile-intro">{data.profile.shortIntro}</p>
-              <div className="tags">{data.card.niches.map((niche) => <span className="tag" key={niche.slug}>{niche.name}</span>)}{preference?.considersGifting && <span className="tag badge-gifting">Gifting considered</span>}{preference?.considersPaid && <span className="tag badge-paid">Paid collaborations</span>}</div>
+              <div className="tags">{data.card.niches.map((niche) => <span className="tag" key={niche.slug}>{niche.name}</span>)}{preference?.considersGifting && <span className="tag badge-gifting">Open to product testing</span>}{preference?.formats.includes("Brand-owned content") && <span className="tag badge-paid">UGC available</span>}</div>
               <div className="social-counts">{data.card.socials.map((social) => <div key={social.platform}><span>{social.platform}</span><strong>{formatFollowers(social.followerCount)} followers</strong></div>)}</div>
+              <div className="social-counts"><div><span>Completed tests</span><strong>New Insider</strong></div><div><span>Reliability</span><strong>Builds after completion</strong></div><div><span>Instagram proof</span><strong>{data.profile.accountOwnershipChecked ? "Checked" : "Under review"}</strong></div></div>
             </div>
           </header>
 
@@ -73,19 +74,17 @@ export default async function CreatorProfilePage({ params }: PageProps) {
               <details><summary className="text-link">Report a concern about this profile</summary><form action="/api/reports" method="post"><input type="hidden" name="creatorId" value={data.profile.id} /><div className="field"><label htmlFor="reportEmail">Your email (optional)</label><input id="reportEmail" name="email" type="email" /></div><div className="field"><label htmlFor="reason">What should we review?</label><textarea id="reason" name="reason" minLength={10} maxLength={1000} required /></div><button className="button button-dark button-small" type="submit">Send report</button></form></details>
             </div>
 
-            <aside className="collab-sidebar" aria-label="Collaboration details">
-              <h2>Work with {data.profile.displayName}</h2>
-              <div className="tags">{preference?.considersGifting && <span className="tag badge-gifting">Gifting considered</span>}{preference?.considersPaid && <span className="tag badge-paid">Paid collaborations</span>}</div>
+            <aside className="collab-sidebar" aria-label="Product-testing details">
+              <h2>Invite {data.profile.displayName}</h2>
+              <div className="tags">{preference?.considersGifting && <span className="tag badge-gifting">Open to product testing</span>}{preference?.formats.includes("Brand-owned content") && <span className="tag badge-paid">UGC available</span>}</div>
               <ul className="detail-list">
-                <li><small>Availability</small><strong>{data.profile.availability ? "Currently accepting collaborations" : "Not currently accepting"}</strong></li>
+                <li><small>Availability</small><strong>{data.profile.availability ? "Currently accepting product tests" : "Not currently accepting"}</strong></li>
                 {member?.preference?.formats?.length ? <li><small>Offered formats</small><strong>{member.preference.formats.join(", ")}</strong></li> : null}
-                {member?.preference?.startingPrices && Object.entries(member.preference.startingPrices).map(([format, price]) => <li key={format}><small>{format}</small><strong>From {formatMoney(Number(price))}</strong></li>)}
-                {member?.preference?.minimumStartingPrice != null && Object.keys(member.preference.startingPrices || {}).length === 0 && <li><small>Indicative starting price</small><strong>{formatMoney(member.preference.minimumStartingPrice)}</strong></li>}
                 {member?.preference?.typicalTurnaround && <li><small>Typical turnaround</small><strong>{member.preference.typicalTurnaround}</strong></li>}
                 <li><small>Account ownership</small><strong>{data.profile.accountOwnershipChecked ? <><CheckCircle2 size={15} style={{ display: "inline" }} /> Checked by inflascope</> : "Not yet marked as checked"}</strong></li>
               </ul>
-              {member ? <div className="contact-list"><h3>Creator-approved contact</h3>{member.contact?.businessEmail && <a href={`mailto:${member.contact.businessEmail}`}>{member.contact.businessEmail}</a>}{member.contact?.instagramUrl && <a href={member.contact.instagramUrl} target="_blank" rel="noopener noreferrer">Instagram <ExternalLink size={14} style={{ display: "inline" }} /></a>}{member.contact?.tiktokUrl && <a href={member.contact.tiktokUrl} target="_blank" rel="noopener noreferrer">TikTok <ExternalLink size={14} style={{ display: "inline" }} /></a>}{member.contact?.websiteUrl && <a href={member.contact.websiteUrl} target="_blank" rel="noopener noreferrer">Business website <ExternalLink size={14} style={{ display: "inline" }} /></a>}{!member.contact || !Object.values(member.contact).some(Boolean) ? <p>No contact method is currently shared.</p> : null}{membership?.hasAccess && <form action="/api/shortlist" method="post"><input type="hidden" name="creatorId" value={data.profile.id} /><input type="hidden" name="returnTo" value={`/creators/${slug}`} /><input type="hidden" name="intent" value={saved ? "remove" : "save"} /><button className="button button-dark button-full" type="submit"><Heart size={18} fill={saved ? "currentColor" : "none"} /> {saved ? "Saved to shortlist" : "Save creator"}</button></form>}</div> : <div className="locked-box"><Lock size={24} /><h3>Reveal contact details</h3><p>Brand members can access contact methods this creator has chosen to share. Membership does not imply these details are unavailable elsewhere.</p><Link className="button button-dark button-full" href={brandsOpen ? "/signup/brand" : "https://inflascope.co.uk/#membership"}>{brandsOpen ? "Unlock with membership" : "Join the brand waitlist"}</Link></div>}
-              <p className="source-note">Gifting is considered case by case. Prices are indicative; scope, final price, usage rights and all terms are agreed directly with the creator. inflascope does not process bookings or payments.</p>
+              {member ? <div className="contact-list"><h3>Insider-approved contact</h3>{member.contact?.businessEmail && <a href={`mailto:${member.contact.businessEmail}`}>{member.contact.businessEmail}</a>}{member.contact?.instagramUrl && <a href={member.contact.instagramUrl} target="_blank" rel="noopener noreferrer">Instagram <ExternalLink size={14} style={{ display: "inline" }} /></a>}{member.contact?.tiktokUrl && <a href={member.contact.tiktokUrl} target="_blank" rel="noopener noreferrer">TikTok <ExternalLink size={14} style={{ display: "inline" }} /></a>}{member.contact?.websiteUrl && <a href={member.contact.websiteUrl} target="_blank" rel="noopener noreferrer">Website <ExternalLink size={14} style={{ display: "inline" }} /></a>}{!member.contact || !Object.values(member.contact).some(Boolean) ? <p>No contact method is currently shared.</p> : null}{membership?.hasAccess && <form action="/api/shortlist" method="post"><input type="hidden" name="creatorId" value={data.profile.id} /><input type="hidden" name="returnTo" value={`/creators/${slug}`} /><input type="hidden" name="intent" value={saved ? "remove" : "save"} /><button className="button button-dark button-full" type="submit"><Heart size={18} fill={saved ? "currentColor" : "none"} /> {saved ? "Saved to shortlist" : "Save Insider"}</button></form>}</div> : <div className="locked-box"><Lock size={24} /><h3>Reveal contact details</h3><p>Business members can access contact methods this Insider has chosen to share.</p><Link className="button button-dark button-full" href={brandsOpen ? "/signup/brand" : "https://inflascope.co.uk/#membership"}>{brandsOpen ? "Unlock with membership" : "Join the business waitlist"}</Link></div>}
+              <p className="source-note">Product tests are considered case by case. The product, deadline, private feedback, Instagram requirements, disclosure and any extra content rights are agreed directly with the Insider.</p>
             </aside>
           </div>
         </div>

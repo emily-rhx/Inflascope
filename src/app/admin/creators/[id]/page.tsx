@@ -8,7 +8,7 @@ import { collaborationPreferences, creatorContacts, creatorNiches, creatorProfil
 import { DashboardShell } from "@/components/dashboard-shell";
 import { requireUser } from "@/lib/auth";
 import { REVIEW_SECTIONS, type ReviewSectionKey } from "@/lib/review-feedback";
-import { formatDate, formatFollowers, formatMoney } from "@/lib/utils";
+import { formatDate, formatFollowers } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Review Insider application", robots: { index: false, follow: false } };
@@ -73,7 +73,7 @@ export default async function AdminCreatorReviewPage({ params, searchParams }: P
 
       <section className="form-section"><span className="eyebrow">Portfolio and engagement evidence</span>{assets.length ? <div className="portfolio-grid">{assets.map((asset) => <figure key={asset.id}><Link className="text-link" href={asset.url} target="_blank">Open {asset.type}</Link><figcaption>{asset.altText} · {asset.approved ? "Approved" : "Awaiting review"}</figcaption></figure>)}</div> : <p>No portfolio images supplied.</p>}{metrics.length ? <div className="dashboard-grid">{metrics.map((metric) => <article className="dashboard-card" key={metric.id}><h3>{metric.platform}</h3><p>{metric.reportingPeriod || "No reporting period"}</p>{metric.engagementRate != null && <p>Engagement: {metric.engagementRate}%</p>}{metric.evidencePath && <Link className="text-link" href={`/api/evidence/${metric.id}`} target="_blank">Open private evidence</Link>}</article>)}</div> : <p>No engagement evidence supplied.</p>}<ReviewNote section="portfolio" /></section>
 
-      <section className="form-section"><span className="eyebrow">Collaboration preferences</span>{preference ? <><p><strong>Gifting:</strong> {preference.considersGifting ? "Considered" : "No"}</p><p><strong>Paid collaborations:</strong> {preference.considersPaid ? "Considered" : "No"}</p><p><strong>Formats:</strong> {preference.formats?.join(", ") || "None supplied"}</p><p><strong>Indicative starting price:</strong> {preference.minimumStartingPrice != null ? formatMoney(preference.minimumStartingPrice) : "Not supplied"}</p><p><strong>Turnaround:</strong> {preference.typicalTurnaround || "Not supplied"}</p></> : <p>No collaboration preferences supplied.</p>}<ReviewNote section="collaborations" /></section>
+      <section className="form-section"><span className="eyebrow">Product-testing preferences</span>{preference ? <><p><strong>Gifted product tests:</strong> {preference.considersGifting ? "Open" : "Not currently open"}</p><p><strong>Instagram and optional UGC formats:</strong> {preference.formats?.join(", ") || "None supplied"}</p><p><strong>Typical testing timeframe:</strong> {preference.typicalTurnaround || "Not supplied"}</p></> : <p>No product-testing preferences supplied.</p>}<ReviewNote section="collaborations" /></section>
 
       <section className="form-section"><span className="eyebrow">Business contact and consent</span>{contact ? <><p><strong>Email:</strong> {contact.businessEmail || "Not supplied"} {contact.shareEmail ? "(shared)" : "(private)"}</p><p><strong>Instagram:</strong> {contact.instagramUrl || "Not supplied"} {contact.shareInstagram ? "(shared)" : "(private)"}</p><p><strong>TikTok:</strong> {contact.tiktokUrl || "Not supplied"} {contact.shareTiktok ? "(shared)" : "(private)"}</p><p><strong>Website:</strong> {contact.websiteUrl || "Not supplied"} {contact.shareWebsite ? "(shared)" : "(private)"}</p></> : <p>No contact preferences supplied.</p>}<ReviewNote section="contact" /></section>
 

@@ -9,12 +9,12 @@ export function DashboardShell({ user, title, children }: { user: SessionUser; t
     ? [
         ["Overview", "/creator/dashboard", LayoutDashboard],
         ["Edit profile", "/creator/onboarding", UserRoundPen],
-        ["Photos & content", "/creator/dashboard#portfolio", Images],
-        ["Social engagement", "/creator/dashboard#engagement", BarChart3],
+        ["Product opportunities", "/creator/dashboard#opportunities", Images],
+        ["Reviews & reputation", "/creator/dashboard#reputation", BarChart3],
         ["Preview profile", "/creator/dashboard#profile-preview", Eye],
       ]
     : user.role === "brand"
-      ? [["Overview", "/brand/dashboard", LayoutDashboard], ["Saved Insiders", "/brand/dashboard#saved", Images], ["Account & billing", "/brand/dashboard#billing", UserRoundPen]]
+      ? [["Overview", "/brand/dashboard", LayoutDashboard], ["Testing campaigns", "/brand/dashboard#campaigns", BarChart3], ["Saved Insiders", "/brand/dashboard#saved", Images], ["Account & billing", "/brand/dashboard#billing", UserRoundPen]]
       : [["Overview", "/admin/dashboard", LayoutDashboard], ["Applications", "/admin/dashboard#applications", UserRoundPen], ["Moderation log", "/admin/dashboard#log", BarChart3]];
   return (
     <div className="dashboard-layout">
@@ -25,7 +25,7 @@ export function DashboardShell({ user, title, children }: { user: SessionUser; t
           {links.map(([label, href, Icon]) => <Link key={href as string} href={href as string}><Icon size={17} />{label as string}</Link>)}
         </nav>
         <div className="sidebar-bottom">
-          <Link href="/creators"><Search size={17} /> Browse directory</Link>
+          <Link href="/creators"><Search size={17} /> Browse Insiders</Link>
           <form action="/api/auth/logout" method="post"><button type="submit"><LogOut size={17} /> Log out</button></form>
         </div>
       </aside>

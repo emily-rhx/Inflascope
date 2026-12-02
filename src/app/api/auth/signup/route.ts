@@ -28,7 +28,7 @@ export async function POST(request: Request) {
     phone: formString(form, "phone"),
     phonePrivate: formString(form, "phonePrivate") === "on",
     location: formString(form, "location"),
-    platform: formString(form, "platform"),
+    instagramHandle: formString(form, "instagramHandle"),
     followers: formString(form, "followers"),
     socialPlatforms: form.getAll("socialPlatforms").map(String),
     socialHandles: formString(form, "socialHandles"),
@@ -59,8 +59,7 @@ export async function POST(request: Request) {
       if (parsed.data.role === "creator") {
         const slug = `${slugify(parsed.data.displayName) || "insider"}-${created.id.slice(0, 6)}`;
         const details = creatorDetails!.data;
-        const mainHandleLine = details.socialHandles.split(/\r?\n/).find((line) => line.toLowerCase().includes(details.platform.toLowerCase())) || details.socialHandles.split(/\r?\n/)[0] || details.socialHandles;
-        const mainHandle = mainHandleLine.replace(/^[^:@]+:\s*/, "").trim().replace(/^@/, "");
+        const mainHandle = details.instagramHandle.trim().replace(/^@/, "");
         const [profile] = await tx.insert(creatorProfiles).values({
           userId: created.id,
           slug,
@@ -73,16 +72,16 @@ export async function POST(request: Request) {
           pendingChanges: {
             phone: details.phone,
             phonePrivate: details.phonePrivate,
-            socialPlatforms: details.socialPlatforms,
+            socialPlatforms: ["Instagram", ...details.socialPlatforms],
             socialHandles: details.socialHandles,
-            mainPlatform: details.platform,
+            mainPlatform: "Instagram",
             followers: details.followers,
             followerProofPath: followerProof!.key,
             contentCategories: details.contentCategories,
             ugc: details.ugc,
             marketingConsent: details.marketingConsent,
             profile: { displayName: parsed.data.displayName, photoUrl: profilePicture!.publicUrl, city: details.location, brandInterests: details.contentCategories.join(", ") },
-            socials: [{ platform: details.platform.toLowerCase(), handle: mainHandle, followerCount: details.followers }],
+            socials: [{ platform: "instagram", handle: mainHandle, followerCount: details.followers }],
             preference: { considersGifting: true, considersPaid: false, formats: details.ugc ? ["Brand-owned content"] : [], minimumStartingPrice: null, typicalTurnaround: null },
             capturedDuringSignup: true,
           },
@@ -96,14 +95,13 @@ export async function POST(request: Request) {
         await tx.insert(creatorContacts).values({
           creatorId: profile.id,
           businessEmail: parsed.data.email,
-          instagramUrl: details.socialPlatforms.includes("Instagram") && mainHandle ? `https://instagram.com/${mainHandle}` : null,
-          tiktokUrl: details.socialPlatforms.includes("TikTok") && mainHandle ? `https://tiktok.com/@${mainHandle}` : null,
+          instagramUrl: `https://instagram.com/${mainHandle}`,
+          tiktokUrl: null,
           shareEmail: true,
-          shareInstagram: details.socialPlatforms.includes("Instagram"),
-          shareTiktok: details.socialPlatforms.includes("TikTok"),
+          shareInstagram: true,
+          shareTiktok: false,
         });
-        const mainPlatform = details.platform.toLowerCase();
-        if ((mainPlatform === "instagram" || mainPlatform === "tiktok") && mainHandle) await tx.insert(socialAccounts).values({ creatorId: profile.id, platform: mainPlatform, handle: mainHandle, followerCount: details.followers });
+        await tx.insert(socialAccounts).values({ creatorId: profile.id, platform: "instagram", handle: mainHandle, followerCount: details.followers, accountControlConfirmed: true });
       } else {
         await tx.insert(brandProfiles).values({ userId: created.id, businessName: parsed.data.businessName!, contactName: parsed.data.displayName });
       }

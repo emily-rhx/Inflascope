@@ -9,7 +9,7 @@ export async function SiteFooter() {
       <div className="footer-grid">
         <div>
           <Logo inverse />
-          <p className="footer-note">A product-gifting community where approved Inflascope Insiders try, test and honestly share relevant products.</p>
+          <p className="footer-note">A social product-testing community where approved Inflascope Insiders try products, give honest feedback and share authentic Instagram experiences.</p>
         </div>
         <div>
           <h2>Explore</h2>
@@ -30,7 +30,7 @@ export async function SiteFooter() {
           <Link href="/terms">Terms</Link>
         </div>
       </div>
-      <div className="footer-bottom"><span>© {new Date().getFullYear()} Inflascope</span><span>Try. Test. Share.</span></div>
+      <div className="footer-bottom"><span>© {new Date().getFullYear()} Inflascope</span><span>Try. Review. Share.</span></div>
     </footer>
   );
 }
