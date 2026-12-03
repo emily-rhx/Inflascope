@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { BadgePoundSterling, Search, Send } from "lucide-react";
+import { ArrowUpRight, BadgePoundSterling, Search, Send } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { CreatorCard } from "@/components/creator-card";
@@ -25,7 +25,7 @@ export default async function HomePage() {
             <h1>Try. Review.<span><span className="outline-word">Share.</span></span></h1>
             <p>Discover new products. Share honest opinions. Help independent brands grow through genuine feedback and authentic Instagram exposure.</p>
             <div className="hero-buttons">
-              <Link className="button button-cream" href="/creators">Find Insiders</Link>
+              <Link className="button button-cream" href="/creators">Find Insiders <ArrowUpRight size={18} /></Link>
               <Link className="button button-outline" href="/signup/creator">Apply as an Insider</Link>
             </div>
           </div>
