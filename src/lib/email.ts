@@ -68,3 +68,19 @@ export async function sendProfileSubmissionEmail({ creatorName, creatorEmail }: 
   if (!response.ok) return { sent: false as const, reason: "provider_error" as const };
   return { sent: true as const };
 }
+
+export async function sendCampaignInterestEmail({ to, businessName, campaignTitle, productName, insiderName, insiderEmail }: { to: string; businessName: string; campaignTitle: string; productName: string; insiderName: string; insiderEmail: string }) {
+  if (!emailDeliveryConfigured()) return { sent: false as const, reason: "not_configured" as const };
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      from: process.env.EMAIL_FROM,
+      to: [to],
+      subject: `New Insider interest: ${campaignTitle}`,
+      html: `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:28px;color:#14201a;background:#fffdf8;border:2px solid #155c48;border-radius:24px"><h1 style="margin:0 0 22px;color:#155c48;font-family:Georgia,serif;font-size:34px">New campaign interest</h1><p><strong>${escapeHtml(insiderName)}</strong> is interested in testing <strong>${escapeHtml(productName)}</strong> for ${escapeHtml(businessName)}.</p><p>Campaign: ${escapeHtml(campaignTitle)}</p><p>Insider account: ${escapeHtml(insiderEmail)}</p><p style="margin:28px 0"><a href="${accountBaseUrl()}/brand/dashboard#campaigns" style="display:inline-block;padding:13px 22px;border-radius:30px;background:#155c48;color:#fff;text-decoration:none;font-weight:700">Review the application</a></p><p style="font-size:13px;line-height:1.5;color:#5d655f">This message was sent because an approved Inflascope Insider applied to your live product-testing campaign.</p></div>`,
+    }),
+  });
+  if (!response.ok) return { sent: false as const, reason: "provider_error" as const };
+  return { sent: true as const };
+}

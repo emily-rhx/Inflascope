@@ -28,8 +28,8 @@ export default async function CreatorsPage({ searchParams }: { searchParams: Sea
     q: one(raw.q), niche: one(raw.niche), platform: one(raw.platform), country: one(raw.country), location: one(raw.location),
     instagramMin: numberOrUndefined(one(raw.instagramMin)), instagramMax: numberOrUndefined(one(raw.instagramMax)),
     tiktokMin: numberOrUndefined(one(raw.tiktokMin)), tiktokMax: numberOrUndefined(one(raw.tiktokMax)),
-    gifting: checked(one(raw.gifting)), paid: checked(one(raw.paid)), ugc: checked(one(raw.ugc)), available: checked(one(raw.available)), format: one(raw.format),
-    maxPrice: numberOrUndefined(one(raw.maxPrice)) === undefined ? undefined : numberOrUndefined(one(raw.maxPrice))! * 100, audienceCountry: one(raw.audienceCountry), sort: one(raw.sort), page: numberOrUndefined(one(raw.page)),
+    gifting: checked(one(raw.gifting)), ugc: checked(one(raw.ugc)), available: checked(one(raw.available)), format: one(raw.format),
+    sort: one(raw.sort), page: numberOrUndefined(one(raw.page)),
   };
   const [directory, nicheRows, savedIds] = await Promise.all([
     searchCreators(search, hasMemberAccess), getAllNiches(), getSavedCreatorIds(hasMemberAccess ? membership?.brandId ?? null : null),
@@ -42,14 +42,12 @@ export default async function CreatorsPage({ searchParams }: { searchParams: Sea
     search.platform && search.platform[0].toUpperCase() + search.platform.slice(1),
     hasMemberAccess && search.country && `Insider country: ${search.country}`,
     hasMemberAccess && search.location && `Location: ${search.location}`,
-    hasMemberAccess && search.gifting && "Gifting", hasMemberAccess && search.paid && "Paid", hasMemberAccess && search.ugc && "UGC for brand social",
-    hasMemberAccess && search.available && "Accepting collaborations", hasMemberAccess && search.format,
+    hasMemberAccess && search.gifting && "Open to product testing", hasMemberAccess && search.ugc && "UGC available",
+    hasMemberAccess && search.available && "Accepting products", hasMemberAccess && search.format,
     hasMemberAccess && search.instagramMin !== undefined && `Instagram from ${search.instagramMin.toLocaleString()}`,
     hasMemberAccess && search.instagramMax !== undefined && `Instagram to ${search.instagramMax.toLocaleString()}`,
     hasMemberAccess && search.tiktokMin !== undefined && `TikTok from ${search.tiktokMin.toLocaleString()}`,
     hasMemberAccess && search.tiktokMax !== undefined && `TikTok to ${search.tiktokMax.toLocaleString()}`,
-    hasMemberAccess && search.maxPrice !== undefined && `Starting price up to £${search.maxPrice / 100}`,
-    hasMemberAccess && search.audienceCountry && `Audience: ${search.audienceCountry}`,
   ].filter(Boolean) as string[];
   const pageHref = (page: number) => { const params = new URLSearchParams(currentParams); params.set("page", String(page)); return `/creators?${params}`; };
 
@@ -69,16 +67,14 @@ export default async function CreatorsPage({ searchParams }: { searchParams: Sea
           <form className="filters" id="filters" action="/creators">
             <input type="hidden" name="q" value={search.q || ""} />
             <div className="filter-heading"><h2>Filters</h2><Link href="/creators">Clear all</Link><Link className="mobile-filter-toggle" href="#directory-results" aria-label="Close filters"><X size={19} /></Link></div>
-            <div className="filter-group"><label htmlFor="niche">Niche</label><select id="niche" name="niche" defaultValue={search.niche || ""}><option value="">All niches</option>{nicheRows.map((niche) => <option key={niche.id} value={niche.slug}>{niche.name}</option>)}</select></div>
+            <div className="filter-group"><label htmlFor="niche">Product interests</label><select id="niche" name="niche" defaultValue={search.niche || ""}><option value="">All product categories</option>{nicheRows.map((niche) => <option key={niche.id} value={niche.slug}>{niche.name}</option>)}</select></div>
             <div className="filter-group"><label htmlFor="platform">Platform</label><select id="platform" name="platform" defaultValue={search.platform || ""}><option value="">Instagram or TikTok</option><option value="instagram">Instagram</option><option value="tiktok">TikTok</option></select></div>
-            {!hasMemberAccess && <div className="locked-box"><strong>More ways to narrow your search</strong><p>Active brand members can filter by follower range, location, budget, audience and collaboration preferences.</p><Link className="text-link" href={user?.role === "brand" ? "/brand/dashboard#billing" : "/pricing"}>Unlock member filters</Link></div>}
+            {!hasMemberAccess && <div className="locked-box"><strong>More ways to find the right testers</strong><p>Active brand members can filter by follower range, location, product-testing availability, content format and UGC interest.</p><Link className="text-link" href={user?.role === "brand" ? "/brand/dashboard#billing" : "/pricing"}>Unlock member filters</Link></div>}
             <fieldset disabled={!hasMemberAccess} style={{ border: 0, padding: 0, margin: 0 }}>
               <div className={`filter-group ${!hasMemberAccess ? "locked-filter" : ""}`}><label htmlFor="location">Insider location</label><input id="location" name="location" defaultValue={search.location || ""} placeholder="City or region" /><label htmlFor="country" style={{ marginTop: 10 }}>Insider country</label><input id="country" name="country" defaultValue={search.country || ""} placeholder="e.g. United Kingdom" /></div>
               <div className={`filter-group ${!hasMemberAccess ? "locked-filter" : ""}`}><label>Instagram followers</label><div className="form-grid"><input aria-label="Minimum Instagram followers" name="instagramMin" type="number" min="0" defaultValue={search.instagramMin} placeholder="Min" /><input aria-label="Maximum Instagram followers" name="instagramMax" type="number" min="0" defaultValue={search.instagramMax} placeholder="Max" /></div><label style={{ marginTop: 12 }}>TikTok followers</label><div className="form-grid"><input aria-label="Minimum TikTok followers" name="tiktokMin" type="number" min="0" defaultValue={search.tiktokMin} placeholder="Min" /><input aria-label="Maximum TikTok followers" name="tiktokMax" type="number" min="0" defaultValue={search.tiktokMax} placeholder="Max" /></div></div>
               <div className={`filter-group ${!hasMemberAccess ? "locked-filter" : ""}`}><label>Product testing preferences</label><label className="checkbox"><input type="checkbox" name="gifting" defaultChecked={search.gifting} />Open to gifted product testing</label><label className="checkbox"><input type="checkbox" name="ugc" defaultChecked={search.ugc} />Optional UGC for a brand’s organic social channels</label><p className="field-help">UGC is additional content for the brand to publish. Advertising use requires a separate agreement.</p><label className="checkbox"><input type="checkbox" name="available" defaultChecked={search.available} />Currently accepting products</label></div>
               <div className={`filter-group ${!hasMemberAccess ? "locked-filter" : ""}`}><label htmlFor="format">Content format</label><select id="format" name="format" defaultValue={search.format || ""}><option value="">Any format</option>{["Photos", "Stories", "Instagram Reels", "TikToks", "Brand-owned content"].map((format) => <option key={format}>{format}</option>)}</select></div>
-              <div className={`filter-group ${!hasMemberAccess ? "locked-filter" : ""}`}><label htmlFor="maxPrice">Maximum starting price (£)</label><input id="maxPrice" name="maxPrice" type="number" min="0" defaultValue={search.maxPrice === undefined ? "" : search.maxPrice / 100} placeholder="e.g. 150" /><p className="field-help">Profiles without a price are excluded from this filter.</p></div>
-              <div className={`filter-group ${!hasMemberAccess ? "locked-filter" : ""}`}><label htmlFor="audienceCountry">Main audience country</label><input id="audienceCountry" name="audienceCountry" defaultValue={search.audienceCountry || ""} placeholder="e.g. United Kingdom" /></div>
             </fieldset>
             <button className="button button-dark button-full" type="submit">Apply filters</button>
           </form>

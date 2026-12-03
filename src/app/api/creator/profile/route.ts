@@ -23,15 +23,15 @@ export async function POST(request: Request) {
 
   if (intent === "availability") {
     await db.update(creatorProfiles).set({ availability: !profile.availability, lastUpdatedAt: new Date() }).where(eq(creatorProfiles.id, profile.id));
-    return NextResponse.redirect(new URL("/creator/dashboard?updated=availability", request.url), 303);
+    return NextResponse.redirect(new URL("/creator/profile?updated=availability", request.url), 303);
   }
   if (intent === "unpublish") {
     await db.update(creatorProfiles).set({ status: "hidden", availability: false, lastUpdatedAt: new Date() }).where(eq(creatorProfiles.id, profile.id));
-    return NextResponse.redirect(new URL("/creator/dashboard?updated=unpublished", request.url), 303);
+    return NextResponse.redirect(new URL("/creator/profile?updated=unpublished", request.url), 303);
   }
   if (intent === "delete") {
     await db.update(users).set({ deletionRequestedAt: new Date(), updatedAt: new Date() }).where(eq(users.id, user.id));
-    return NextResponse.redirect(new URL("/creator/dashboard?updated=deletion", request.url), 303);
+    return NextResponse.redirect(new URL("/creator/profile?updated=deletion", request.url), 303);
   }
 
   const formatValues = form.getAll("formats").filter((item): item is string => typeof item === "string");
@@ -92,7 +92,7 @@ export async function POST(request: Request) {
   if (profile.status === "approved" || profile.status === "hidden") {
     await db.update(creatorProfiles).set({ pendingChanges: payload, lastUpdatedAt: new Date() }).where(eq(creatorProfiles.id, profile.id));
     if (intent === "submit") await sendProfileSubmissionEmail({ creatorName: input.displayName, creatorEmail: user.email }).catch(() => undefined);
-    return NextResponse.redirect(new URL(`/creator/dashboard?updated=${intent === "submit" ? "submitted-changes" : "draft-changes"}`, request.url), 303);
+    return NextResponse.redirect(new URL(`/creator/profile?updated=${intent === "submit" ? "submitted-changes" : "draft-changes"}`, request.url), 303);
   }
 
   await db.transaction(async (tx) => {
@@ -112,5 +112,5 @@ export async function POST(request: Request) {
     if (storedEvidence) await tx.insert(engagementMetrics).values({ creatorId: profile.id, platform: formString(form, "evidencePlatform") as "instagram" | "tiktok", reportingPeriod: clean(formString(form, "evidencePeriod"), 100), measuredAt: new Date(), evidencePath: storedEvidence.key, evidenceStatus: "not_reviewed" });
   });
   if (intent === "submit") await sendProfileSubmissionEmail({ creatorName: input.displayName, creatorEmail: user.email }).catch(() => undefined);
-  return NextResponse.redirect(new URL(`/creator/dashboard?updated=${intent === "submit" ? "submitted" : "saved"}`, request.url), 303);
+  return NextResponse.redirect(new URL(`/creator/profile?updated=${intent === "submit" ? "submitted" : "saved"}`, request.url), 303);
 }

@@ -23,6 +23,6 @@ export async function POST(request: Request) {
   if (!user || !valid) return NextResponse.redirect(new URL(`/login?error=invalid${next ? `&next=${encodeURIComponent(next)}` : ""}`, request.url), 303);
   if (user.role === "brand" && !(await brandAccountsOpen())) return NextResponse.redirect(new URL("/login?error=brand-closed", request.url), 303);
   await createSession(user.id);
-  const destination = next || `/${user.role}/dashboard`;
+  const destination = next || (user.role === "creator" ? "/creator/profile" : `/${user.role}/dashboard`);
   return NextResponse.redirect(new URL(destination, request.url), 303);
 }

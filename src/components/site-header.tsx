@@ -4,7 +4,7 @@ import { Logo } from "./logo";
 
 export async function SiteHeader() {
   const user = await getCurrentUser();
-  const dashboard = user ? `/${user.role}/dashboard` : "/login";
+  const dashboard = user ? (user.role === "creator" ? "/creator/profile" : `/${user.role}/dashboard`) : "/login";
   return (
     <header className="site-header">
       <div className="header-inner">

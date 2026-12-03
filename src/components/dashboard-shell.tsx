@@ -7,11 +7,11 @@ import type { SessionUser } from "@/lib/auth";
 export function DashboardShell({ user, title, children }: { user: SessionUser; title: string; children: ReactNode }) {
   const links = user.role === "creator"
     ? [
-        ["Overview", "/creator/dashboard", LayoutDashboard],
+        ["My profile", "/creator/profile", LayoutDashboard],
         ["Edit profile", "/creator/onboarding", UserRoundPen],
-        ["Product opportunities", "/creator/dashboard#opportunities", Images],
-        ["Reviews & reputation", "/creator/dashboard#reputation", BarChart3],
-        ["Preview profile", "/creator/dashboard#profile-preview", Eye],
+        ["Live campaigns", "/creator/campaigns", Images],
+        ["Reviews & reputation", "/creator/profile#reputation", BarChart3],
+        ["Brand view", "/creator/profile", Eye],
       ]
     : user.role === "brand"
       ? [["Overview", "/brand/dashboard", LayoutDashboard], ["Testing campaigns", "/brand/dashboard#campaigns", BarChart3], ["Saved Insiders", "/brand/dashboard#saved", Images], ["Account & billing", "/brand/dashboard#billing", UserRoundPen]]

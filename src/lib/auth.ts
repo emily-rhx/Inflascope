@@ -58,7 +58,7 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
 
 export async function requireUser(role?: SessionUser["role"]) {
   const user = await getCurrentUser();
-  if (!user) redirect(`/login?next=${encodeURIComponent(role ? `/${role}/dashboard` : "/account")}`);
+  if (!user) redirect(`/login?next=${encodeURIComponent(role === "creator" ? "/creator/profile" : role ? `/${role}/dashboard` : "/account")}`);
   if (role && user.role !== role) redirect(`/${user.role}/dashboard`);
   return user;
 }
