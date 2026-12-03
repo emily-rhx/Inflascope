@@ -5,6 +5,7 @@ import { db } from "@/db";
 import { brandProfiles } from "@/db/schema";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { CreatorCard } from "@/components/creator-card";
+import { CampaignArtwork } from "@/components/campaign-artwork";
 import { getBrandMembership } from "@/lib/access";
 import { requireUser } from "@/lib/auth";
 import { listBrandCampaigns, listCampaignApplications } from "@/lib/campaigns";
@@ -33,7 +34,8 @@ export default async function BrandDashboardPage({ searchParams }: Props) {
     {state.error === "membership" && <p className="form-message form-error">An active membership is required to save Insiders.</p>}
     {state.campaign === "created" && <p className="form-message form-success">Your product-testing campaign is now live.</p>}
     {state.campaign === "membership" && <p className="form-message form-error">An active brand membership is required to publish a campaign.</p>}
-    {state.campaign && !["created", "membership"].includes(state.campaign) && <p className="form-message form-error">Please check the campaign details and try again. {state.campaign}</p>}
+    {state.campaign === "image" && <p className="form-message form-error">Use a JPG, PNG or WebP product image no larger than 4 MB.</p>}
+    {state.campaign && !["created", "membership", "image"].includes(state.campaign) && <p className="form-message form-error">Please check the campaign details and try again. {state.campaign}</p>}
     {state.checkout === "returned" && <p className="form-message form-success">You returned from Stripe. Access activates after Inflascope verifies Stripe’s signed subscription event.</p>}
     {state.checkout === "cancelled" && <p className="form-message form-error">Checkout was cancelled. No access change has been made.</p>}
     {state.billing === "config" && <p className="form-message form-error">Billing is not configured yet.</p>}
@@ -47,11 +49,12 @@ export default async function BrandDashboardPage({ searchParams }: Props) {
 
     <section className="dashboard-section" id="campaigns">
       <div className="dashboard-section-head"><h2>Product-testing campaigns</h2><span>Post a product and receive Insider applications</span></div>
-      {membership.hasAccess ? <form className="form-section" action="/api/brand/campaigns" method="post">
+      {membership.hasAccess ? <form className="form-section campaign-create-form" action="/api/brand/campaigns" method="post" encType="multipart/form-data">
         <h3>Start a campaign</h3><p>Tell Insiders what they will receive, what you need them to test and what they have agreed to share on Instagram.</p>
         <div className="form-grid">
           <div className="field"><label htmlFor="title">Campaign title</label><input id="title" name="title" required minLength={3} maxLength={120} placeholder="Summer skincare trial" /></div>
           <div className="field"><label htmlFor="productName">Product name</label><input id="productName" name="productName" required maxLength={120} /></div>
+          <div className="field"><label htmlFor="productImage">Product image <small>(recommended)</small></label><input id="productImage" name="productImage" type="file" accept="image/jpeg,image/png,image/webp" /><p className="field-help">A clear square or portrait product photograph makes your campaign more noticeable.</p></div>
           <div className="field"><label htmlFor="category">Product category</label><input id="category" name="category" required maxLength={100} placeholder="Beauty, food, home, pets…" /></div>
           <div className="field"><label htmlFor="productCount">Products available</label><input id="productCount" name="productCount" type="number" min="1" max="10000" required /></div>
           <div className="field"><label htmlFor="deadline">Apply by</label><input id="deadline" name="deadline" type="datetime-local" required /></div>
@@ -68,10 +71,11 @@ export default async function BrandDashboardPage({ searchParams }: Props) {
         {campaigns.map((campaign) => {
           const interested = applications.filter((application) => application.campaignId === campaign.id);
           return <article className="campaign-card" key={campaign.id}>
-            <div className="campaign-card-head"><div><span className="eyebrow">{campaign.category}</span><h3>{campaign.title}</h3><p>{campaign.productName}</p></div><span className={`status status-${campaign.status}`}>{campaign.status}</span></div>
+            <CampaignArtwork imageUrl={campaign.productImageUrl} category={campaign.category} productName={campaign.productName} compact />
+            <div className="campaign-card-content"><div className="campaign-card-head"><div><span className="eyebrow">{campaign.category}</span><h3>{campaign.title}</h3><p>{campaign.productName}</p></div><span className={`status status-${campaign.status}`}>{campaign.status}</span></div>
             <div className="campaign-details"><span><strong>{campaign.productCount}</strong> products available</span><span><strong>{campaign.applicationCount}</strong> interested</span><span>Closes {formatDate(campaign.deadline)}</span></div>
             <p>{campaign.productDescription}</p><h4>Interested Insiders</h4>
-            {interested.length ? <div className="campaign-applicants">{interested.map((application) => <div className="dashboard-card" key={application.id}><strong>{application.creatorName}</strong><p><a href={`mailto:${application.creatorEmail}`}>{application.creatorEmail}</a></p>{application.message && <p>“{application.message}”</p>}<div className="action-row"><span className={`status status-${application.status}`}>{application.status}</span><Link className="button button-pink button-small" href={`/creators/${application.creatorSlug}#content-showcase`}>View content showcase</Link></div></div>)}</div> : <p className="field-help">No applications yet. You will receive an email when an Insider expresses interest.</p>}
+            {interested.length ? <div className="campaign-applicants">{interested.map((application) => <div className="dashboard-card" key={application.id}><strong>{application.creatorName}</strong><p><a href={`mailto:${application.creatorEmail}`}>{application.creatorEmail}</a></p>{application.message && <p>“{application.message}”</p>}<div className="action-row"><span className={`status status-${application.status}`}>{application.status}</span><Link className="button button-pink button-small" href={`/creators/${application.creatorSlug}#content-showcase`}>View content showcase</Link></div></div>)}</div> : <p className="field-help">No applications yet. You will receive an email when an Insider expresses interest.</p>}</div>
           </article>;
         })}
         {!campaigns.length && <div className="empty-state"><h3>No campaigns yet.</h3><p>Your live product tests and Insider applications will appear here.</p></div>}

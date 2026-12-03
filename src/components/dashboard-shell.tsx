@@ -22,7 +22,7 @@ export function DashboardShell({ user, title, children }: { user: SessionUser; t
         <div className="dashboard-logo"><Logo /></div>
         <div className="account-chip"><span>{user.displayName.slice(0, 1).toUpperCase()}</span><div><strong>{user.displayName}</strong><small>{user.role}</small></div></div>
         <nav aria-label="Dashboard navigation">
-          {links.map(([label, href, Icon]) => <Link key={href as string} href={href as string}><Icon size={17} />{label as string}</Link>)}
+          {links.map(([label, href, Icon]) => <Link key={label as string} href={href as string}><Icon size={17} />{label as string}</Link>)}
         </nav>
         <div className="sidebar-bottom">
           <Link href="/creators"><Search size={17} /> Browse Insiders</Link>
@@ -33,6 +33,9 @@ export function DashboardShell({ user, title, children }: { user: SessionUser; t
         <header className="dashboard-top"><div><span className="eyebrow">{user.role === "creator" ? "Insider workspace" : `${user.role} area`}</span><h1>{title}</h1></div><Link className="text-link" href="https://inflascope.co.uk/">Back to website</Link></header>
         {children}
       </main>
+      <nav className="dashboard-mobile-nav" aria-label="Mobile workspace navigation">
+        {links.slice(0, 4).map(([label, href, Icon]) => <Link key={label as string} href={href as string}><Icon size={20} /><span>{label as string}</span></Link>)}
+      </nav>
     </div>
   );
 }

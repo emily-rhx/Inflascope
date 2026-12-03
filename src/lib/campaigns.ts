@@ -7,6 +7,7 @@ export type ProductCampaign = {
   title: string;
   productName: string;
   productDescription: string;
+  productImageUrl: string | null;
   category: string;
   productCount: number;
   eligibility: string | null;
@@ -42,6 +43,7 @@ export function ensureCampaignTables() {
         title text NOT NULL,
         product_name text NOT NULL,
         product_description text NOT NULL,
+        product_image_url text,
         category text NOT NULL,
         product_count integer NOT NULL CHECK (product_count > 0),
         eligibility text,
@@ -67,6 +69,7 @@ export function ensureCampaignTables() {
       );
       CREATE INDEX IF NOT EXISTS product_application_campaign_idx ON product_testing_applications(campaign_id);
       CREATE INDEX IF NOT EXISTS product_application_creator_idx ON product_testing_applications(creator_id);
+      ALTER TABLE product_testing_campaigns ADD COLUMN IF NOT EXISTS product_image_url text;
     `);
   })().catch((error) => { setupPromise = null; throw error; });
   return setupPromise;
@@ -74,7 +77,7 @@ export function ensureCampaignTables() {
 
 const campaignSelect = `
   SELECT c.id, c.brand_id AS "brandId", b.business_name AS "businessName", c.title,
-    c.product_name AS "productName", c.product_description AS "productDescription", c.category,
+    c.product_name AS "productName", c.product_description AS "productDescription", c.product_image_url AS "productImageUrl", c.category,
     c.product_count AS "productCount", c.eligibility, c.requirements,
     c.instagram_deliverable AS "instagramDeliverable", c.deadline, c.custom_questions AS "customQuestions",
     c.status, c.created_at AS "createdAt", count(a.id)::int AS "applicationCount"
@@ -120,9 +123,9 @@ export async function createCampaign(input: Omit<ProductCampaign, "id" | "busine
   await ensureCampaignTables();
   const result = await pool.query(`
     INSERT INTO product_testing_campaigns
-      (brand_id, title, product_name, product_description, category, product_count, eligibility, requirements, instagram_deliverable, deadline, custom_questions, status)
-    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'live') RETURNING id
-  `, [input.brandId, input.title, input.productName, input.productDescription, input.category, input.productCount, input.eligibility, input.requirements, input.instagramDeliverable, input.deadline, input.customQuestions]);
+      (brand_id, title, product_name, product_description, product_image_url, category, product_count, eligibility, requirements, instagram_deliverable, deadline, custom_questions, status)
+    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,'live') RETURNING id
+  `, [input.brandId, input.title, input.productName, input.productDescription, input.productImageUrl, input.category, input.productCount, input.eligibility, input.requirements, input.instagramDeliverable, input.deadline, input.customQuestions]);
   return result.rows[0].id as string;
 }
 

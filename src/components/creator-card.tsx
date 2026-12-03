@@ -38,9 +38,7 @@ export function CreatorCard({ creator, canSave = false, saved = false, returnTo 
             <div key={social.platform}><span>{social.platform}</span><strong>{formatFollowers(social.followerCount)}</strong></div>
           ))}
         </div>
-        <div className="card-action">
-          <Link className="text-link" href={`/creators/${creator.slug}`}>View Insider profile <span aria-hidden="true">→</span></Link>
-        </div>
+        <div className="card-action"><Link className="button button-pink button-small button-full" href={`/creators/${creator.slug}`}>View Insider profile</Link></div>
       </div>
     </article>
   );

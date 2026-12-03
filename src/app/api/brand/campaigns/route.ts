@@ -7,6 +7,7 @@ import { getBrandMembership } from "@/lib/access";
 import { requireUser } from "@/lib/auth";
 import { createCampaign } from "@/lib/campaigns";
 import { formString, isSameOrigin } from "@/lib/security";
+import { storeImage } from "@/lib/storage";
 
 const schema = z.object({
   title: z.string().trim().min(3).max(120), productName: z.string().trim().min(2).max(120),
@@ -27,6 +28,15 @@ export async function POST(request: Request) {
   const form = await request.formData();
   const parsed = schema.safeParse(Object.fromEntries(["title","productName","productDescription","category","productCount","eligibility","requirements","instagramDeliverable","deadline","customQuestions"].map((key) => [key, formString(form, key)])));
   if (!parsed.success) return NextResponse.redirect(new URL(`/brand/dashboard?campaign=${encodeURIComponent(parsed.error.issues[0]?.message || "invalid")}#campaigns`, request.url), 303);
-  await createCampaign({ brandId: brand.id, ...parsed.data, status: "live" });
+  const image = form.get("productImage");
+  let productImageUrl: string | null = null;
+  if (image instanceof File && image.size > 0) {
+    try {
+      productImageUrl = (await storeImage(image, "public")).publicUrl;
+    } catch {
+      return NextResponse.redirect(new URL("/brand/dashboard?campaign=image#campaigns", request.url), 303);
+    }
+  }
+  await createCampaign({ brandId: brand.id, ...parsed.data, productImageUrl, status: "live" });
   return NextResponse.redirect(new URL("/brand/dashboard?campaign=created#campaigns", request.url), 303);
 }

@@ -1,9 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, BadgePoundSterling, Search, Send } from "lucide-react";
+import { BadgePoundSterling, Search, Send } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { CreatorCard } from "@/components/creator-card";
+import { CategoryIcon } from "@/components/campaign-artwork";
 import { FinalCta } from "@/components/final-cta";
 import { getFeaturedCreators } from "@/lib/creators";
 
@@ -24,7 +25,7 @@ export default async function HomePage() {
             <h1>Try. Review.<span><span className="outline-word">Share.</span></span></h1>
             <p>Discover new products. Share honest opinions. Help independent brands grow through genuine feedback and authentic Instagram exposure.</p>
             <div className="hero-buttons">
-              <Link className="button button-cream" href="/creators">Find Insiders <ArrowUpRight size={18} /></Link>
+              <Link className="button button-cream" href="/creators">Find Insiders</Link>
               <Link className="button button-outline" href="/signup/creator">Apply as an Insider</Link>
             </div>
           </div>
@@ -67,7 +68,7 @@ export default async function HomePage() {
         <section className="section">
           <div className="container">
             <div className="section-heading"><span className="eyebrow">Explore by interest</span><h2>Start with what matters to your brand.</h2></div>
-            <div className="category-grid">{categories.map((category) => <Link className="category-link" key={category} href={`/creators?niche=${category.toLowerCase()}`}>{category}</Link>)}</div>
+            <div className="category-grid">{categories.map((category) => <Link className="category-link" key={category} href={`/creators?niche=${category.toLowerCase()}`}><span className="category-icon"><CategoryIcon category={category} /></span><strong>{category}</strong></Link>)}</div>
           </div>
         </section>
 
