@@ -1,13 +1,21 @@
 import { randomUUID } from "crypto";
-import { mkdir, readFile, writeFile } from "fs/promises";
+import { mkdir, readFile, unlink, writeFile } from "fs/promises";
 import path from "path";
-import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
-import { get, put } from "@vercel/blob";
+import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { del, get, put } from "@vercel/blob";
 
 const acceptedTypes = new Map([
   ["image/jpeg", "jpg"],
   ["image/png", "png"],
   ["image/webp", "webp"],
+]);
+
+export const showcaseContentTypes = ["image/jpeg", "image/png", "image/webp", "video/mp4", "video/webm", "video/quicktime"] as const;
+const showcaseTypes = new Map([
+  ...acceptedTypes,
+  ["video/mp4", "mp4"],
+  ["video/webm", "webm"],
+  ["video/quicktime", "mov"],
 ]);
 
 export function storageMode(): "vercel" | "s3" | "local" | null {
@@ -21,6 +29,8 @@ function validMagic(bytes: Uint8Array, type: string) {
   if (type === "image/jpeg") return bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
   if (type === "image/png") return bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
   if (type === "image/webp") return String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" && String.fromCharCode(...bytes.slice(8, 12)) === "WEBP";
+  if (type === "video/mp4" || type === "video/quicktime") return String.fromCharCode(...bytes.slice(4, 8)) === "ftyp";
+  if (type === "video/webm") return bytes[0] === 0x1a && bytes[1] === 0x45 && bytes[2] === 0xdf && bytes[3] === 0xa3;
   return false;
 }
 
@@ -63,6 +73,53 @@ export async function storeImage(file: File, visibility: "public" | "private") {
   await mkdir(base, { recursive: true });
   await writeFile(path.join(base, localName), bytes, { flag: "wx" });
   return { key: `${visibility}/${localName}`, publicUrl: visibility === "public" ? `/uploads/${localName}` : null, contentType: file.type };
+}
+
+export function validateShowcaseMedia(file: File) {
+  const extension = showcaseTypes.get(file.type);
+  const limit = file.type.startsWith("video/") ? 50 * 1024 * 1024 : 10 * 1024 * 1024;
+  if (!extension || file.size < 100 || file.size > limit) throw new Error("invalid_file");
+  return extension;
+}
+
+export async function storeShowcaseMedia(file: File) {
+  const extension = validateShowcaseMedia(file);
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (!validMagic(bytes, file.type)) throw new Error("invalid_file");
+  const key = `public/showcase/${new Date().getUTCFullYear()}/${randomUUID()}.${extension}`;
+  const mode = storageMode();
+  if (!mode) throw new Error("storage_unavailable");
+  if (mode === "vercel") {
+    await put(key, file, { access: "private", contentType: file.type, addRandomSuffix: false, cacheControlMaxAge: 31_536_000 });
+    return { key, publicUrl: `/api/media?key=${encodeURIComponent(key)}`, contentType: file.type };
+  }
+  if (mode === "s3") {
+    await client().send(new PutObjectCommand({ Bucket: process.env.OBJECT_STORAGE_BUCKET!, Key: key, Body: bytes, ContentType: file.type, CacheControl: "public, max-age=31536000, immutable", ACL: "public-read" }));
+    return { key, publicUrl: `${process.env.OBJECT_STORAGE_PUBLIC_BASE_URL!.replace(/\/$/, "")}/${key}`, contentType: file.type };
+  }
+  const base = path.join(process.cwd(), "public", "uploads");
+  const localName = `${randomUUID()}.${extension}`;
+  await mkdir(base, { recursive: true });
+  await writeFile(path.join(base, localName), bytes, { flag: "wx" });
+  return { key: `public/${localName}`, publicUrl: `/uploads/${localName}`, contentType: file.type };
+}
+
+export function publicStorageKey(url: string) {
+  if (url.startsWith("/api/media?")) return new URLSearchParams(url.split("?")[1]).get("key");
+  if (url.startsWith("/uploads/")) return `public/${path.basename(url)}`;
+  try {
+    const pathname = decodeURIComponent(new URL(url).pathname);
+    const marker = pathname.indexOf("/public/");
+    return marker >= 0 ? pathname.slice(marker + 1) : null;
+  } catch { return null; }
+}
+
+export async function deletePublicMedia(key: string | null) {
+  if (!key || !key.startsWith("public/")) return;
+  const mode = storageMode();
+  if (mode === "vercel") await del(key);
+  else if (mode === "s3") await client().send(new DeleteObjectCommand({ Bucket: process.env.OBJECT_STORAGE_BUCKET!, Key: key }));
+  else if (mode === "local") await unlink(path.join(process.cwd(), "public", "uploads", path.basename(key))).catch(() => undefined);
 }
 
 export async function readPrivateImage(key: string) {

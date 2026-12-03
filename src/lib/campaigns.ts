@@ -23,6 +23,7 @@ export type CampaignApplication = {
   id: string;
   campaignId: string;
   creatorId: string;
+  creatorSlug: string;
   creatorName: string;
   creatorEmail: string;
   message: string | null;
@@ -98,7 +99,7 @@ export async function listCampaignApplications(campaignIds: string[]) {
   await ensureCampaignTables();
   if (!campaignIds.length) return [] as CampaignApplication[];
   const result = await pool.query(`
-    SELECT a.id, a.campaign_id AS "campaignId", a.creator_id AS "creatorId", p.display_name AS "creatorName",
+    SELECT a.id, a.campaign_id AS "campaignId", a.creator_id AS "creatorId", p.slug AS "creatorSlug", p.display_name AS "creatorName",
       u.email AS "creatorEmail", a.message, a.status, a.created_at AS "createdAt"
     FROM product_testing_applications a
     JOIN creator_profiles p ON p.id = a.creator_id
