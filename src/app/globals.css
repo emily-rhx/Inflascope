@@ -192,13 +192,13 @@ p { color: var(--muted); }
 .brand-value-hero { position: relative; overflow: hidden; padding: clamp(72px, 9vw, 124px) 0; }
 .brand-value-hero::after { content: ""; position: absolute; width: 390px; height: 390px; right: -180px; top: -130px; border: 76px solid var(--pink); border-radius: 50%; opacity: .95; }
 .brand-value-hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(280px, .55fr); gap: clamp(44px, 8vw, 100px); align-items: center; }
-.brand-value-hero h1 { max-width: 850px; }
+.brand-value-hero h1 { max-width: 850px; color: var(--cream); }
 .brand-value-hero p { max-width: 760px; }
 .brand-value-hero strong { color: var(--cream-light); }
 .brand-value-lead { font-size: clamp(1.22rem, 2vw, 1.55rem) !important; }
 .brand-value-price-card { padding: 36px 30px; color: var(--ink); background: var(--pink); border: 2px solid var(--cream-light); border-radius: 28px; box-shadow: 12px 12px 0 var(--coral); transform: rotate(2deg); }
 .brand-value-price-card span, .brand-value-price-card small { display: block; font-weight: 900; }
-.brand-value-price-card strong { display: block; margin-top: 12px; color: var(--green); font-family: Georgia, "Times New Roman", serif; font-size: clamp(4rem, 7vw, 6.5rem); line-height: .9; letter-spacing: -.07em; }
+.brand-value-price-card strong { display: block; margin-top: 12px; color: var(--green); font-family: Georgia, "Times New Roman", serif; font-size: clamp(3.6rem, 5.8vw, 5.3rem); line-height: .9; letter-spacing: -.07em; white-space: nowrap; }
 .brand-value-price-card small { margin-top: 8px; font-size: 1.05rem; }
 .brand-value-price-card p { margin: 28px 0 0; color: #412b34; font-size: .9rem; }
 .value-intro-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(50px, 8vw, 110px); align-items: start; }
