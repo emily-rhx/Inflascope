@@ -192,7 +192,7 @@ p { color: var(--muted); }
 .brand-value-hero { position: relative; overflow: hidden; padding: clamp(72px, 9vw, 124px) 0; }
 .brand-value-hero::after { content: ""; position: absolute; width: 390px; height: 390px; right: -180px; top: -130px; border: 76px solid var(--pink); border-radius: 50%; opacity: .95; }
 .brand-value-hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(280px, .55fr); gap: clamp(44px, 8vw, 100px); align-items: center; }
-.brand-value-hero h1 { max-width: 850px; color: var(--cream); }
+.page-hero.brand-value-hero h1 { max-width: 850px; color: var(--cream); }
 .brand-value-hero p { max-width: 760px; }
 .brand-value-hero strong { color: var(--cream-light); }
 .brand-value-lead { font-size: clamp(1.22rem, 2vw, 1.55rem) !important; }
