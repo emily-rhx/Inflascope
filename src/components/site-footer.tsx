@@ -15,6 +15,7 @@ export async function SiteFooter() {
           <h2>Explore</h2>
           <Link href="/creators">Find Insiders</Link>
           <Link href="/how-it-works">How it works</Link>
+          <Link href="/brand-value">Brand Value</Link>
           <Link href="/pricing">Pricing</Link>
         </div>
         <div>

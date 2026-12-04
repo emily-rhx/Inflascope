@@ -21,6 +21,7 @@ export default async function HomePage() {
       <main id="main">
         <section className="hero">
           <div className="hero-copy">
+            <Link className="hero-value-badge" href="/brand-value">Social media exposure from just 80p per Insider.</Link>
             <div className="coral-arrow" aria-hidden="true">↘</div>
             <h1>Try. Review.<span><span className="outline-word">Share.</span></span></h1>
             <p>Discover new products. Share honest opinions. Help independent brands grow through genuine feedback and authentic Instagram exposure.</p>

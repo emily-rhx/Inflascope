@@ -11,6 +11,7 @@ export async function SiteHeader() {
         <Logo />
         <nav className="desktop-nav" aria-label="Main navigation">
           <Link href="https://inflascope.co.uk/how-it-works">How it works</Link>
+          <Link href="https://inflascope.co.uk/brand-value">Brand Value</Link>
           <Link href="https://inflascope.co.uk/packages">Brand membership</Link>
           <Link href="https://inflascope.co.uk/#founding-progress">Our progress</Link>
           <Link href="https://inflascope.co.uk/#membership">Brand waitlist</Link>
@@ -24,6 +25,7 @@ export async function SiteHeader() {
           <summary aria-label="Open navigation"><span /><span /><span /></summary>
           <nav aria-label="Mobile navigation">
             <Link href="https://inflascope.co.uk/how-it-works">How it works</Link>
+            <Link href="https://inflascope.co.uk/brand-value">Brand Value</Link>
             <Link href="https://inflascope.co.uk/packages">Brand membership</Link>
             <Link href="https://inflascope.co.uk/#founding-progress">Our progress</Link>
             <Link href="https://inflascope.co.uk/#membership">Brand waitlist</Link>
