@@ -101,7 +101,7 @@ export default async function HomePage() {
         <section className="section section-white" id="pricing">
           <div className="container">
             <div className="section-heading centered"><span className="eyebrow">One clear business membership</span><h2>Transparent from day one.</h2></div>
-            <div className="membership-price-grid"><div className="pricing-card pricing-card-compact pricing-card-advanced"><span className="tag badge-gifting">Full access</span><h3>Inflascope business membership</h3><div className="price">£12.99 <small>/ month</small></div><p>One membership for the approved Insider community and product-testing workflow.</p><ul className="check-list"><li>Create campaigns and invite suitable Insiders</li><li>Receive structured private product feedback</li><li>Track Instagram evidence, completion and reliability</li></ul><Link className="button button-dark button-full" href="/pricing">See membership</Link></div></div>
+            <div className="membership-price-grid"><div className="pricing-card pricing-card-compact pricing-card-advanced"><span className="tag badge-gifting">Full access</span><h3>Inflascope business membership</h3><div className="price">£15.99 <small>/ month</small></div><p>One membership for the approved Insider community and product-testing workflow.</p><ul className="check-list"><li>Create campaigns and invite suitable Insiders</li><li>Receive structured private product feedback</li><li>Track Instagram evidence, completion and reliability</li></ul><Link className="button button-dark button-full" href="/pricing">See membership</Link></div></div>
           </div>
         </section>
         <FinalCta />
